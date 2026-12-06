@@ -1,38 +1,120 @@
 #include "mycontroller.h"
 
-static car_traffic_state_t next_car_state (car_traffic_state_t car){
-    car_traffic_state_t next_car;
-    if(car == C_GREEN){
-        next_car = C_YELLOW;
-    } else if (car == C_YELLOW){
-        next_car = C_RED;
-    } else{
-        next_car = C_GREEN;
-    }
-    return next_car;
-};
+/**
+ * @brief Flag used to know if we go to P_GREEN or C_GREEN
+ * 
+ */
+static bool pedestrian_transition = true;
 
-static ped_traffic_state_t next_ped_state (ped_traffic_state_t ped){
-    ped_traffic_state_t next_ped;
-    if(ped == P_GREEN){
-        next_ped = P_BLINK;
-    } else if (ped == P_BLINK){
-        next_ped = P_RED;
-    } else{
-        next_ped = P_GREEN;
+/**
+ * @brief Transform enum variable into a string
+ * 
+ * @param current_state Current state information 
+ * @return const char*  String of the state
+ */
+static const char* state_to_str(traffic_state_t current_state){
+    switch (current_state)
+    {
+    case C_GREEN_P_RED:
+        return "C_GREEN, P_RED";
+        break;
+    case C_YELLOW_P_RED:
+        return "C_YELLOW, P_RED";
+        break;
+    case C_RED_P_RED:    
+        return "C_RED, P_RED";
+        break;
+    case C_RED_P_GREEN:
+        return "C_RED, P_GREEN";
+        break;
+    case C_RED_P_BLINK:
+        return "C_RED, P_BLINK";        
+        break;
+    default:
+        return "NADA";
+        break;
     }
-    return next_ped;
-};
-
-void fsm_init(fsm_traffic_t* fsm){
-    fsm->state_boot = true;
-    fsm->state_boot = false;
-    fsm->car = C_RED;
-    fsm->ped = P_RED;
 }
 
-void fsm_enter_state(fsm_traffic_t* fsm,int64_t timestamp_ms){
-    if (fsm->state_boot == true){
-        
+void state_init(fsm_traffic_t* state){
+    state->t_time = 0;
+    state->tm = BOOT;
+    state->ts = C_RED_P_RED;
+}
+
+// https://devzone.nordicsemi.com/f/nordic-q-a/80810/snprintf-int64_t-not-working
+void construct_msg(char* msg, fsm_traffic_t current_state ){
+    switch (current_state.tm)
+    {
+    case BOOT:
+        snprintf(msg,MAX_MSG_SIZE,"STATE,%"PRId64",BOOT\n",current_state.t_time);
+        break;
+    case DISABLED:
+        snprintf(msg,MAX_MSG_SIZE,"\n");
+        break;
+    case NORMAL:
+        snprintf(msg,MAX_MSG_SIZE,"STATE,%"PRId64",%s\n",current_state.t_time,state_to_str(current_state.ts));
+    break;
+
+    default:
+        break;
     }
+}
+
+void enter_state(fsm_traffic_t* new_state, int64_t timestamp, char* msg){
+    new_state->t_time = timestamp;
+    construct_msg(msg, *new_state);
+}
+
+
+fsm_traffic_t next_state(fsm_traffic_t current_state){
+    fsm_traffic_t new_state = current_state;
+
+    switch (current_state.tm)
+    {
+    case BOOT:
+            new_state.tm = NORMAL;
+            new_state.ts = C_GREEN_P_RED;
+        break;
+    case DISABLED:
+ 
+        break;
+    case NORMAL:
+            switch (current_state.ts)
+            {
+            case C_GREEN_P_RED:
+                new_state.ts = C_YELLOW_P_RED;
+                break;
+            
+            case C_YELLOW_P_RED:
+                new_state.ts = C_RED_P_RED;
+                break;
+            
+            case C_RED_P_RED:
+                if(pedestrian_transition){
+                    new_state.ts = C_RED_P_GREEN;
+                    pedestrian_transition = false;
+                } else {
+                    new_state.ts = C_GREEN_P_RED;
+                    pedestrian_transition = true;
+                }
+                break;
+            
+            case C_RED_P_GREEN:
+                new_state.ts = C_RED_P_BLINK;
+                break;
+            
+            case C_RED_P_BLINK:
+                new_state.ts = C_RED_P_RED;
+                break;
+            
+            default:
+                break;
+            }
+        break;
+    default:
+        break;
+    }
+
+    return new_state;
 }
