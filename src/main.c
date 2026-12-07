@@ -1,12 +1,7 @@
 #include <zephyr/kernel.h>
-<<<<<<< HEAD
-#include <zephyr/drivers/gpio.h>
-#include "mycontroller.h"
-=======
 #include "leds.h"
 
 
->>>>>>> william
 
 int main(void)
 {
