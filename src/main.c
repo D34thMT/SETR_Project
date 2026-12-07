@@ -1,15 +1,25 @@
 #include <zephyr/kernel.h>
-#include <zephyr/drivers/gpio.h>
+#include "leds.h"
 
-#define LED0_NODE DT_ALIAS(led0)
-
-
-
-
-static const struct gpio_dt_spec p_green_led = GPIO_DT_SPEC_GET(LED0_NODE, gpios);
 
 
 int main(void)
 {
-        return 0;
+
+	int ret = leds_init();
+	if (ret < 0) {
+		printk("leds_init falhou: %d\n", ret);
+		return ret;
+	}
+
+	while(1){
+		for (int i = 0; i < LED_COUNT; i++) {
+			leds_set((enum led_id)i, true);
+			k_msleep(500);
+			leds_set((enum led_id)i, false);
+		}
+	}
+
+	
+    return 0;
 }
