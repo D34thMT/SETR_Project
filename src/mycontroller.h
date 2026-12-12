@@ -13,6 +13,7 @@
 #define T_GREEN      5000
 #define T_YELLOW     2000
 #define T_RED        5000
+#define T_BLINK      2000
 #define T_BOOT       1000
 #define T_SAFE       1000
 #define T_DEBOUNCE     50
@@ -49,7 +50,8 @@ typedef enum{
 typedef struct {
     traffic_state_t ts;         // Traffic State
     traffic_mod tm;             // Traffic Mode
-    int64_t t_time;             // Transistion Timestamp
+    int64_t trans_time;         // Transistion Timestamp
+    int64_t state_time;         // Duration in each state
 } fsm_traffic_t;
 
 // Functions Prototypes
@@ -81,6 +83,6 @@ void enter_state(fsm_traffic_t* new_state, int64_t timestamp, char* msg);
  */
 fsm_traffic_t next_state(fsm_traffic_t current_state);
 
-static void update_leds(const fsm_traffic_t *curr_state);
+static void update_leds(const fsm_traffic_t curr_state);
 
 #endif
