@@ -6,10 +6,16 @@
 #include <stdio.h>
 #include <inttypes.h> 
 
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <inttypes.h> 
+
 /**
  * @brief Phase duration
  * 
  */
+#define T_GREEN      5000
 #define T_GREEN      5000
 #define T_YELLOW     2000
 #define T_RED        5000
@@ -21,10 +27,20 @@
 
 #define MAX_MSG_SIZE   80
 
+#define MAX_MSG_SIZE   80
+
 /**
+ * @brief Enumerate the traffic light state
  * @brief Enumerate the traffic light state
  * 
  */
+typedef enum {
+    C_GREEN_P_RED,
+    C_YELLOW_P_RED,
+    C_RED_P_RED,
+    C_RED_P_GREEN,
+    C_RED_P_BLINK
+} traffic_state_t;
 typedef enum {
     C_GREEN_P_RED,
     C_YELLOW_P_RED,
