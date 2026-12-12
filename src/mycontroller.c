@@ -1,4 +1,5 @@
 #include "mycontroller.h"
+#include "leds.h"
 
 /**
  * @brief Flag used to know if we go to P_GREEN or C_GREEN
@@ -36,6 +37,49 @@ static const char* state_to_str(traffic_state_t current_state){
     }
 }
 
+static void update_leds(fsm_traffic_t state) {
+    leds_set(LED_C_GREEN, false);
+    leds_set(LED_C_YELLOW, false);
+    leds_set(LED_C_RED, false);
+    leds_set(LED_P_GREEN, false);
+    leds_set(LED_P_RED, false);
+
+    if (state.tm == BOOT) {
+        leds_set(LED_C_RED, true);
+        leds_set(LED_P_RED, true);
+        return;
+    }
+
+    if (state.tm == NORMAL) {
+        switch (state.ts) {
+            case C_GREEN_P_RED:
+                leds_set(LED_C_GREEN, true);
+                leds_set(LED_P_RED, true);
+                break;
+            case C_YELLOW_P_RED:
+                leds_set(LED_C_GREEN,false);
+                leds_set(LED_P_GREEN,false);
+                leds_set(LED_C_YELLOW, true);
+                leds_set(LED_P_RED, true);
+                break;
+            case C_RED_P_RED:
+                leds_set(LED_C_YELLOW,false);
+                leds_set(LED_C_RED, true);
+                leds_set(LED_P_RED, true);
+                break;
+            case C_RED_P_GREEN:
+                leds_set(LED_P_RED,false);
+                leds_set(LED_C_RED, true);
+                leds_set(LED_P_GREEN, true);
+                break;
+            case C_RED_P_BLINK:
+                leds_set(LED_C_RED, true);
+                leds_set(LED_P_GREEN, true);
+                break;
+        }
+    }
+}
+
 void state_init(fsm_traffic_t* state){
     state->trans_time = 0;
     state->tm = BOOT;
@@ -65,6 +109,7 @@ void construct_msg(char* msg, fsm_traffic_t current_state ){
 void enter_state(fsm_traffic_t* new_state, int64_t timestamp, char* msg){
     new_state->trans_time = timestamp;
     construct_msg(msg, *new_state);
+    update_leds(*new_state);
 }
 
 
