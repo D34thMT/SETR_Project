@@ -34,7 +34,7 @@ int leds_init(void){
 int leds_set(enum led_id led, bool on)
 {
     if (led >= LED_COUNT) {
-        return -EINVAL;
+        return -EINVAL; //invalid argument
     }
     return gpio_pin_set_dt(&leds[led], on);
 }

@@ -6,9 +6,10 @@
 int main(void)
 {
 
+/*------------------  LED's TEST  ------------------*/
 	int ret = leds_init();
 	if (ret < 0) {
-		printk("leds_init falhou: %d\n", ret);
+		printk("leds_init failed: %d\n", ret);
 		return ret;
 	}
 
@@ -19,7 +20,7 @@ int main(void)
 			leds_set((enum led_id)i, false);
 		}
 	}
-
+/*------------------  END OF LED's TEST  ------------------*/
 	
     return 0;
 }
