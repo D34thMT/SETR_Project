@@ -37,7 +37,7 @@ static const char* state_to_str(traffic_state_t current_state){
 ********************************************************************************************
 */
 void state_init(fsm_traffic_t* state){
-    state->t_time = 0;
+    state->trans_time = 0;
     state->tm = BOOT;
     state->ts = C_RED_P_RED;
 }
@@ -50,13 +50,13 @@ void construct_msg(char* msg, fsm_traffic_t current_state ){
     switch (current_state.tm)
     {
     case BOOT:
-        snprintf(msg,MAX_MSG_SIZE,"STATE,%"PRId64",BOOT\n",current_state.t_time);
+        snprintf(msg,MAX_MSG_SIZE,"STATE,%"PRId64",BOOT\n",current_state.trans_time);
         break;
     case DISABLED:
         snprintf(msg,MAX_MSG_SIZE,"\n");
         break;
     case NORMAL:
-        snprintf(msg,MAX_MSG_SIZE,"STATE,%"PRId64",%s\n",current_state.t_time,state_to_str(current_state.ts));
+        snprintf(msg,MAX_MSG_SIZE,"STATE,%"PRId64",%s\n",current_state.trans_time,state_to_str(current_state.ts));
     break;
 
     default:
@@ -141,7 +141,7 @@ static void update_leds(const fsm_traffic_t curr_state){
 ***********************************************************************************
 */
 void enter_state(fsm_traffic_t* new_state, int64_t timestamp, char* msg){
-    new_state->t_time = timestamp;
+    new_state->trans_time = timestamp;
     update_leds(new_state);
     construct_msg(msg, *new_state);
 }
@@ -158,6 +158,7 @@ fsm_traffic_t next_state(fsm_traffic_t current_state){
     case BOOT:
             new_state.tm = NORMAL;
             new_state.ts = C_GREEN_P_RED;
+            new_state.state_time = T_GREEN;
         break;
     case DISABLED:
  
@@ -167,28 +168,34 @@ fsm_traffic_t next_state(fsm_traffic_t current_state){
             {
             case C_GREEN_P_RED:
                 new_state.ts = C_YELLOW_P_RED;
+                new_state.state_time = T_YELLOW;
                 break;
             
             case C_YELLOW_P_RED:
                 new_state.ts = C_RED_P_RED;
+                new_state.state_time = T_RED;
                 break;
             
             case C_RED_P_RED:
                 if(pedestrian_transition){
                     new_state.ts = C_RED_P_GREEN;
                     pedestrian_transition = false;
+                    new_state.state_time = T_GREEN;
                 } else {
                     new_state.ts = C_GREEN_P_RED;
                     pedestrian_transition = true;
+                    new_state.state_time = T_GREEN;                    
                 }
                 break;
             
             case C_RED_P_GREEN:
                 new_state.ts = C_RED_P_BLINK;
+                new_state.state_time = T_BLINK;
                 break;
             
             case C_RED_P_BLINK:
                 new_state.ts = C_RED_P_RED;
+                new_state.state_time = T_RED;
                 break;
             
             default:
@@ -201,4 +208,3 @@ fsm_traffic_t next_state(fsm_traffic_t current_state){
 
     return new_state;
 }
-
