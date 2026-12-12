@@ -59,13 +59,6 @@ void controller_thread(void){
 
 		enter_state(&myfsm, (k_uptime_get()- ti), format_msg);
 		printk("%s",format_msg);
-		 // Ativar blinking se o novo estado o exigir
-		if (myfsm.tm == DISABLED) {
-			blink_start(LED_C_YELLOW);
-		}
-		else if (myfsm.tm == NORMAL && myfsm.ts == C_RED_P_BLINK) {
-			blink_start(LED_P_GREEN);
-		}
 		k_timer_start(&trans_timer,K_MSEC(myfsm.state_time),K_NO_WAIT);
 		
 		if (myfsm.ts == C_RED_P_BLINK){

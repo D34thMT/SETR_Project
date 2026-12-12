@@ -68,8 +68,8 @@ void construct_msg(char* msg, fsm_traffic_t current_state ){
 *******************************************************************************************
 */
 
-static void update_leds(const fsm_traffic_t curr_state){
-    switch (curr_state.tm)
+static void update_leds(const fsm_traffic_t *curr_state){
+    switch (curr_state->tm)
     {
     case BOOT:
         leds_set(LED_C_RED, true);
@@ -86,7 +86,7 @@ static void update_leds(const fsm_traffic_t curr_state){
         leds_set(LED_P_GREEN, false);        
         break;
     case NORMAL:
-            switch (curr_state.ts)
+            switch (curr_state->ts)
             {
             case C_GREEN_P_RED:
                 leds_set(LED_C_RED, false);

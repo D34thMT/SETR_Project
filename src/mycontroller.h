@@ -92,6 +92,4 @@ void enter_state(fsm_traffic_t* new_state, int64_t timestamp, char* msg);
  */
 fsm_traffic_t next_state(fsm_traffic_t current_state);
 
-static void update_leds(const fsm_traffic_t curr_state);
-
 #endif
