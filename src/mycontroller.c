@@ -207,3 +207,4 @@ fsm_traffic_t next_state(fsm_traffic_t current_state){
     }
 
     return new_state;
+}

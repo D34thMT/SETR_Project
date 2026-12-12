@@ -41,13 +41,6 @@ typedef enum {
     C_RED_P_GREEN,
     C_RED_P_BLINK
 } traffic_state_t;
-typedef enum {
-    C_GREEN_P_RED,
-    C_YELLOW_P_RED,
-    C_RED_P_RED,
-    C_RED_P_GREEN,
-    C_RED_P_BLINK
-} traffic_state_t;
 
 /**
  * @brief Enumerate the possible modes in the controller
