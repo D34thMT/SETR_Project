@@ -5,3 +5,4 @@ project(SETR_Project)
 
 target_sources(app PRIVATE src/main.c)
 target_sources(app PRIVATE src/mycontroller.c)
+target_sources(app PRIVATE src/leds.c)
