@@ -14,6 +14,8 @@
 K_SEM_DEFINE(trans_sem, 0, 1);
 K_SEM_DEFINE(blink_sem,0,1);
 
+K_MUTEX_DEFINE(mutex);
+
 // Initialize globals variables used
 fsm_traffic_t myfsm;				// Compute the traffic finite state machine
 char format_msg[MAX_MSG_SIZE];		// Compute the string which will hold the formatted message
@@ -35,7 +37,7 @@ void controller_thread(void){
 	// Verify if leds could be configured
 	int ret = leds_init();
 	if (ret < 0) {
-		printk("leds_init falhou: %d\n", ret);
+		printk("leds_init failed: %d\n", ret);
 	}
 
 	// Initialize the timer used for transistion
@@ -50,18 +52,26 @@ void controller_thread(void){
 	k_timer_start(&trans_timer,K_MSEC(T_BOOT),K_NO_WAIT);
 
 	while(1){
-		k_sem_take(&trans_sem,K_FOREVER);
+		k_sem_take(&trans_sem,K_FOREVER);//usa-se K_FOREVER sempre que a thread não tem mais nada para fazer enquanto o sem não estiver disponível.
+
+		k_mutex_lock(&mutex, K_FOREVER);
+
 		myfsm = next_state(myfsm);
+		k_timer_start(&trans_timer,K_MSEC(myfsm.state_time),K_NO_WAIT);		
 		
 		if(myfsm.ts == C_RED_P_RED){
 			k_timer_stop(&blink_timer);
+			k_sem_take(&blink_sem, K_NO_WAIT);//evita que a blink_thread seja executada para nada
 		}		
 
 		enter_state(&myfsm, (k_uptime_get()- ti), format_msg);
+
+		k_mutex_unlock(&mutex);
+
 		printk("%s",format_msg);
-		k_timer_start(&trans_timer,K_MSEC(myfsm.state_time),K_NO_WAIT);
 		
 		if (myfsm.ts == C_RED_P_BLINK){
+			blink = true;	
 			k_timer_start(&blink_timer,K_MSEC(250),K_MSEC(250));
 		}
 	}
@@ -70,8 +80,14 @@ void controller_thread(void){
 void blink_thread(void){
 	while(1){
 		k_sem_take(&blink_sem,K_FOREVER);
+		k_mutex_lock(&mutex, K_FOREVER);
+
+		if(myfsm.ts == C_RED_P_BLINK){
 		blink = !blink;
 		leds_set(LED_P_GREEN,blink);
+		}
+
+		k_mutex_unlock(&mutex);
 	}
 }
 

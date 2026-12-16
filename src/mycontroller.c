@@ -173,7 +173,7 @@ fsm_traffic_t next_state(fsm_traffic_t current_state){
             
             case C_YELLOW_P_RED:
                 new_state.ts = C_RED_P_RED;
-                new_state.state_time = T_RED;
+                new_state.state_time = T_SAFE;
                 break;
             
             case C_RED_P_RED:
@@ -195,7 +195,7 @@ fsm_traffic_t next_state(fsm_traffic_t current_state){
             
             case C_RED_P_BLINK:
                 new_state.ts = C_RED_P_RED;
-                new_state.state_time = T_RED;
+                new_state.state_time = T_SAFE;
                 break;
             
             default:
