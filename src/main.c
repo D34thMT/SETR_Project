@@ -1,7 +1,7 @@
 #include <zephyr/kernel.h>
 #include "mycontroller.h"
 #include <zephyr/sys/printk.h>
-#include "leds.h"
+//#include "leds.h"
 
 // Define the stacksize used
 #define CTRL_THD_STACKSIZE	2048// Controller Thread Stacksize
@@ -52,28 +52,26 @@ void controller_thread(void){
 	k_timer_start(&trans_timer,K_MSEC(T_BOOT),K_NO_WAIT);
 
 	while(1){
-		k_sem_take(&trans_sem,K_FOREVER);//usa-se K_FOREVER sempre que a thread não tem mais nada para fazer enquanto o sem não estiver disponível.
+		k_sem_take(&trans_sem,K_FOREVER);//usa-se K_FOREVER porque a thread não tem mais nada para fazer enquanto o sem não estiver disponível.
 
 		k_mutex_lock(&mutex, K_FOREVER);
 
 		myfsm = next_state(myfsm);
 		k_timer_start(&trans_timer,K_MSEC(myfsm.state_time),K_NO_WAIT);		
 		
-		if(myfsm.ts == C_RED_P_RED){
+		if(myfsm.ts == C_RED_P_RED_AFTER_P || myfsm.ts == C_RED_P_RED_BEFORE_P){
 			k_timer_stop(&blink_timer);
 			k_sem_take(&blink_sem, K_NO_WAIT);//evita que a blink_thread seja executada para nada
 		}		
 
 		enter_state(&myfsm, (k_uptime_get()- ti), format_msg);
-
-		k_mutex_unlock(&mutex);
-
-		printk("%s",format_msg);
 		
 		if (myfsm.ts == C_RED_P_BLINK){
-			blink = true;	
 			k_timer_start(&blink_timer,K_MSEC(250),K_MSEC(250));
 		}
+
+		k_mutex_unlock(&mutex);		
+		printk("%s",format_msg);
 	}
 }
 
@@ -83,8 +81,8 @@ void blink_thread(void){
 		k_mutex_lock(&mutex, K_FOREVER);
 
 		if(myfsm.ts == C_RED_P_BLINK){
-		blink = !blink;
-		leds_set(LED_P_GREEN,blink);
+		myfsm.leds[LED_P_GREEN] = !myfsm.leds[LED_P_GREEN];
+		leds_set(LED_P_GREEN, myfsm.leds[LED_P_GREEN]);
 		}
 
 		k_mutex_unlock(&mutex);

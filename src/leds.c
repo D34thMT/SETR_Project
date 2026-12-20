@@ -38,3 +38,19 @@ int leds_set(enum led_id led, bool on)
     }
     return gpio_pin_set_dt(&leds[led], on);
 }
+
+
+int leds_update(const bool state[LED_COUNT]){
+    
+    if(state == NULL){
+        return -EINVAL; 
+    }
+
+    for(int i = 0; i < LED_COUNT; i++){
+        int ret = leds_set((enum led_id)i, state[i]);
+        if(ret < 0){
+            return ret;
+        }
+    }
+    return 0;
+}

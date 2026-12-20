@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <inttypes.h> 
 
+#include "leds.h"
+
 
 
 /**
@@ -31,9 +33,10 @@
 typedef enum {
     C_GREEN_P_RED,
     C_YELLOW_P_RED,
-    C_RED_P_RED,
+    C_RED_P_RED_BEFORE_P,
     C_RED_P_GREEN,
-    C_RED_P_BLINK
+    C_RED_P_BLINK,
+    C_RED_P_RED_AFTER_P
 } traffic_state_t;
 
 /**
@@ -53,6 +56,7 @@ typedef enum{
 typedef struct {
     traffic_state_t ts;         // Traffic State
     traffic_mod tm;             // Traffic Mode
+    bool leds[LED_COUNT];       // Led outputs given by enum led_id
     int64_t trans_time;         // Transistion Timestamp
     int64_t state_time;         // Duration in each state
 } fsm_traffic_t;

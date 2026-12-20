@@ -14,4 +14,6 @@ enum led_id{
 
 int leds_init(void);
 int leds_set(enum led_id led, bool on);
+int leds_update(const bool state[LED_COUNT]);
+
 #endif
